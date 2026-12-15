@@ -227,12 +227,12 @@ def uid(title):
 def old_event_meta(old):
     meta={}
     for block in old.split("BEGIN:VEVENT")[1:]:
-        uid_m=re.search(r"(?m)^UID:([^\\r\\n]+)",block)
+        uid_m=re.search(r"(?m)^UID:([^\r\n]+)",block)
         if not uid_m:
             continue
-        seq_m=re.search(r"(?m)^SEQUENCE:(\\d+)",block)
-        stamp_m=re.search(r"(?m)^DTSTAMP:([^\\r\\n]+)",block)
-        hash_m=re.search(r"(?m)^X-CONTENT-HASH:([^\\r\\n]+)",block)
+        seq_m=re.search(r"(?m)^SEQUENCE:(\d+)",block)
+        stamp_m=re.search(r"(?m)^DTSTAMP:([^\r\n]+)",block)
+        hash_m=re.search(r"(?m)^X-CONTENT-HASH:([^\r\n]+)",block)
         meta[uid_m.group(1)]={
             "sequence":int(seq_m.group(1)) if seq_m else 0,
             "dtstamp":stamp_m.group(1) if stamp_m else None,
@@ -289,7 +289,10 @@ def build(events,links,old=""):
         content_hash=hashlib.sha256(content_key.encode("utf-8")).hexdigest()[:16]
         prev=previous.get(event_uid,{})
         changed=prev.get("hash") != content_hash
-        sequence=prev.get("sequence",0)+(1 if changed else 0)
+        sequence=max(prev.get("sequence",0),1)+(1 if changed else 0)
+        if sequence < 2:
+            sequence=2
+            changed=True
         dtstamp=(datetime.now(ZoneInfo("UTC")).strftime("%Y%m%dT%H%M%SZ")
                  if changed or not prev.get("dtstamp") else prev["dtstamp"])
         lines += ["BEGIN:VEVENT",f"UID:{event_uid}",
