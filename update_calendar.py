@@ -250,6 +250,9 @@ def build(events,links,old=""):
         kind,form=FORMS.get(title,("Spettacolo",None))
         link=links.get(title,PRIME_URL)
         mins=duration_from_page(link)
+        # Newsletter ufficiale Biancaneve: 110 minuti incluso intervallo.
+        if title == "Biancaneve" and mins is None:
+            mins=110
         desc=[kind]
         if form and form != kind: desc.append(form)
         if mins:
@@ -258,6 +261,8 @@ def build(events,links,old=""):
         else:
             desc.append("Durata: non ancora pubblicata")
         intervals=intervals_from_page(link)
+        if title == "Biancaneve" and (intervals is None or intervals == (1,None)):
+            intervals=(1,20)
         # Durata intervallo confermata dalla comunicazione ufficiale del Teatro.
         if title == "Samson et Dalila" and intervals is not None and intervals[0] == 1 and intervals[1] is None:
             intervals=(1,20)
